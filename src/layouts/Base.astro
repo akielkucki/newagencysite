@@ -1,0 +1,61 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import FullscreenMenu from '../components/FullscreenMenu.astro';
+import PageTransition from '../components/PageTransition.astro';
+
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Optional above-the-fold image to preload. */
+  preloadImage?: string;
+}
+
+const {
+  title = 'MAINSTREET — We design the systems businesses run on',
+  description = 'MAINSTREET is a software and digital agency building websites, custom software, automation systems and digital infrastructure for modern businesses.',
+  preloadImage,
+} = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link
+      rel="preload"
+      href="/fonts/anton-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {preloadImage && <link rel="preload" href={preloadImage} as="image" />}
+    <script is:inline>
+      // Gate animation initial-states on JS availability before first paint.
+      document.documentElement.classList.add('js');
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <PageTransition />
+    <Header />
+    <FullscreenMenu />
+    <main id="main">
+      <slot />
+    </main>
+    <script>
+      import { initSmoothScroll } from '../lib/scroll';
+      import { initInteractions } from '../lib/interactions';
+
+      initSmoothScroll();
+      initInteractions();
+    </script>
+  </body>
+</html>

@@ -1,17 +1,24 @@
 ---
-
+import Base from '../layouts/Base.astro';
+import IntroSequence from '../components/IntroSequence.astro';
+import HeroProjectSlider from '../components/HeroProjectSlider.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import Capabilities from '../components/Capabilities.astro';
+import AboutCollage from '../components/AboutCollage.astro';
+import DarkProcessSection from '../components/DarkProcessSection.astro';
+import ContactCTA from '../components/ContactCTA.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base preloadImage="/images/project-fieldline.jpg">
+  <IntroSequence />
+
+  <div class="relative">
+    <HeroProjectSlider />
+    <SelectedWork />
+  </div>
+
+  <Capabilities />
+  <AboutCollage />
+  <DarkProcessSection />
+  <ContactCTA />
+</Base>

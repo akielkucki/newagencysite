@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const index = projects.findIndex((p) => p.slug === project.slug);
+const next = projects[(index + 1) % projects.length];
+---
+
+<Base
+  title={`${project.title} — MAINSTREET`}
+  description={project.description}
+  preloadImage={project.image}
+>
+  <article class="px-6 pt-28 lg:px-8 lg:pt-36">
+    <p class="micro mb-8 flex items-center justify-between opacity-60" data-fade>
+      <a href="/#work" class="link-sweep">← All work</a>
+      <span>{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+    </p>
+
+    <h1 class="display text-[16vw] lg:text-[11vw]">
+      <span class="reveal-mask block">
+        <span class="reveal-inner block">
+          {project.title}<span style={`color:${project.accentHex}`}>.</span>
+        </span>
+      </span>
+    </h1>
+
+    <div
+      class="border-line mt-10 grid gap-6 border-t pt-6 pb-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4"
+    >
+      <div>
+        <p class="micro mb-2 opacity-50">Client</p>
+        <p class="text-sm opacity-85">{project.client}</p>
+      </div>
+      <div>
+        <p class="micro mb-2 opacity-50">Year</p>
+        <p class="text-sm opacity-85">{project.year}</p>
+      </div>
+      <div>
+        <p class="micro mb-2 opacity-50">Category</p>
+        <p class="text-sm opacity-85">{project.category}</p>
+      </div>
+      <div>
+        <p class="micro mb-2 opacity-50">Services</p>
+        <p class="text-sm opacity-85">{project.services.join(', ')}</p>
+      </div>
+    </div>
+
+    <div class="relative overflow-clip" data-fade>
+      <div class="aspect-[4/3] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
+        <img
+          src={project.image}
+          alt={project.imageAlt}
+          class="h-full w-full scale-105 object-cover"
+          data-parallax="20"
+          decoding="async"
+        />
+      </div>
+      <span
+        aria-hidden="true"
+        class="absolute top-0 left-0 h-2 w-24"
+        style={`background:${project.accentHex}`}></span>
+    </div>
+
+    <div class="grid gap-10 py-16 lg:grid-cols-12 lg:py-24">
+      <div class="lg:col-span-6 lg:col-start-2">
+        <p class="reveal-mask text-xl leading-[1.6] lg:text-2xl">
+          <span class="reveal-inner block">{project.description}</span>
+        </p>
+        <p class="mt-8 max-w-[56ch] text-[17px] leading-[1.7] opacity-85" data-fade>
+          {project.outcome}
+        </p>
+      </div>
+      <aside class="lg:col-span-3 lg:col-start-9" data-fade>
+        <p class="micro mb-3 opacity-50">Status</p>
+        <p class="border-line border-t pt-3 text-sm leading-[1.7] opacity-75">
+          {project.note}
+        </p>
+      </aside>
+    </div>
+  </article>
+
+  <a
+    href={`/work/${next.slug}`}
+    class="border-line group block border-t px-6 py-16 lg:px-8 lg:py-20"
+  >
+    <p class="micro mb-4 opacity-50">Next project</p>
+    <p class="display flex items-baseline gap-6 text-[11vw] lg:text-[7vw]">
+      {next.title}
+      <span
+        aria-hidden="true"
+        class="inline-block text-[6vw] transition-transform duration-300 group-hover:translate-x-2 lg:text-[3.5vw]"
+      >
+        →
+      </span>
+    </p>
+  </a>
+</Base>

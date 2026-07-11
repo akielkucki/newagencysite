@@ -1,0 +1,184 @@
+---
+const budgets = ['Under €10k', '€10k — €25k', '€25k — €50k', '€50k+', 'Not sure yet'];
+---
+
+<section id="contact" class="bg-background border-line relative border-t" data-contact>
+  <div class="flex min-h-svh flex-col px-6 pt-16 pb-8 lg:px-8 lg:pt-24">
+    <p class="micro mb-10 opacity-60" data-fade>Contact</p>
+
+    <div class="grid flex-1 gap-14 lg:grid-cols-12 lg:gap-8">
+      <!-- Left: statement + direct line -->
+      <div class="flex flex-col justify-between lg:col-span-6">
+        <h2 class="display text-[12vw] lg:text-[4.8vw]">
+          <span class="reveal-mask block"
+            ><span class="reveal-inner block">Let’s build the</span></span
+          >
+          <span class="reveal-mask block"
+            ><span class="reveal-inner block">system your business</span></span
+          >
+          <span class="reveal-mask block"
+            ><span class="reveal-inner block"
+              >should already have<span class="text-coral">.</span></span
+            ></span
+          >
+        </h2>
+
+        <div class="mt-12 lg:mt-0" data-fade>
+          <p class="micro mb-3 opacity-50">Prefer email?</p>
+          <a
+            href="mailto:hello@mainstreet.example"
+            class="link-sweep display text-[6.4vw] lg:text-[2.2vw]"
+          >
+            hello@mainstreet.example
+          </a>
+
+          <div class="border-line mt-10 grid gap-6 border-t pt-6 text-sm sm:grid-cols-3">
+            <div>
+              <p class="micro mb-2 opacity-50">Availability</p>
+              <p class="opacity-85">Taking on new projects — placeholder</p>
+            </div>
+            <div>
+              <p class="micro mb-2 opacity-50">Studio</p>
+              <p class="opacity-85">Remote-first — worldwide</p>
+            </div>
+            <div>
+              <p class="micro mb-2 opacity-50">Local time</p>
+              <p class="opacity-85"><span data-local-time>—:—</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: full project form -->
+      <form
+        class="flex flex-col justify-between lg:col-span-5 lg:col-start-8"
+        data-contact-form
+        novalidate
+        data-fade
+      >
+        <div class="grid gap-9">
+          <div class="grid gap-9 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="cf-name">Name</label>
+              <input
+                class="field-input"
+                id="cf-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                placeholder="Your name"
+                required
+              />
+            </div>
+            <div>
+              <label class="field-label" for="cf-company">Company</label>
+              <input
+                class="field-input"
+                id="cf-company"
+                name="company"
+                type="text"
+                autocomplete="organization"
+                placeholder="Company name"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="cf-email">Email</label>
+            <input
+              class="field-input"
+              id="cf-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@company.com"
+              required
+            />
+          </div>
+
+          <div>
+            <label class="field-label" for="cf-budget">Budget</label>
+            <select class="field-input" id="cf-budget" name="budget">
+              <option value="" selected>Select a range (optional)</option>
+              {budgets.map((b) => <option value={b}>{b}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="cf-message">What should the system do?</label>
+            <textarea
+              class="field-input resize-none"
+              id="cf-message"
+              name="message"
+              rows="5"
+              placeholder="The work that eats your team’s week, the tools that don’t talk to each other, the thing you wish ran itself…"
+              required></textarea>
+          </div>
+        </div>
+
+        <div class="mt-10 flex flex-wrap items-center gap-6">
+          <button type="submit" class="pill" data-magnetic>Send enquiry</button>
+          <p class="micro max-w-[34ch] opacity-50" data-form-status aria-live="polite">
+            Placeholder form — submitting opens your email client.
+          </p>
+        </div>
+      </form>
+    </div>
+
+    <footer
+      class="border-line micro mt-16 flex flex-wrap items-end justify-between gap-4 border-t pt-8 opacity-50"
+    >
+      <p>&copy; 2026 MAINSTREET — placeholder studio site</p>
+      <ul class="flex gap-5">
+        <li><a class="link-sweep" href="#" rel="me">LinkedIn</a></li>
+        <li><a class="link-sweep" href="#" rel="me">GitHub</a></li>
+        <li><a class="link-sweep" href="#" rel="me">X</a></li>
+      </ul>
+      <p>Type: Anton &amp; Inter · Photography: Pexels</p>
+    </footer>
+  </div>
+</section>
+
+<script>
+  import { component } from '../lib/motion';
+
+  component('[data-local-time]', (el) => {
+    const update = () => {
+      el.textContent = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    };
+    update();
+    const id = window.setInterval(update, 30_000);
+    return () => window.clearInterval(id);
+  });
+
+  // Static site: the form is an honest placeholder that hands off to mailto.
+  component('[data-contact-form]', (el) => {
+    const form = el as HTMLFormElement;
+    const status = form.querySelector<HTMLElement>('[data-form-status]');
+
+    const onSubmit = (e: SubmitEvent) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const subject = `New project enquiry — ${data.get('name')}`;
+      const body = [
+        `Name: ${data.get('name')}`,
+        `Company: ${data.get('company') || '—'}`,
+        `Email: ${data.get('email')}`,
+        `Budget: ${data.get('budget') || '—'}`,
+        '',
+        `${data.get('message')}`,
+      ].join('\n');
+      window.location.href = `mailto:hello@mainstreet.example?subject=${encodeURIComponent(
+        subject,
+      )}&body=${encodeURIComponent(body)}`;
+      if (status) status.textContent = 'Opening your email client…';
+    };
+
+    form.addEventListener('submit', onSubmit);
+    return () => form.removeEventListener('submit', onSubmit);
+  });
+</script>

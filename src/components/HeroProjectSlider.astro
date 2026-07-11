@@ -1,0 +1,356 @@
+---
+import { projects } from '../data/projects';
+
+const accentBg: Record<string, string> = {
+  coral: '#F8956A',
+  sage: '#75877A',
+  blue: '#BDCDDA',
+  pink: '#D4ACB7',
+};
+
+// Sage is the only accent dark enough to need light text.
+const accentText: Record<string, string> = {
+  coral: '#0E0E0E',
+  sage: '#F1EFEB',
+  blue: '#0E0E0E',
+  pink: '#0E0E0E',
+};
+
+const total = String(projects.length).padStart(2, '0');
+---
+
+<section id="hero" class="bg-background relative" data-hero>
+  <!-- Stage 1: full-width wordmark spread -->
+  <div
+    class="sticky top-0 flex min-h-[92svh] flex-col justify-between px-6 pt-24 pb-8 lg:min-h-svh lg:px-8 lg:pt-28"
+  >
+    <div class="micro flex items-center justify-between gap-4 opacity-60" data-fade>
+      <span>Software &amp; digital agency</span>
+      <span class="hidden sm:inline">Est. 2024 — Remote-first</span>
+    </div>
+
+    <div>
+      <h1
+        class="hero-word display -ml-[0.35vw] flex text-[15.5vw] whitespace-nowrap lg:text-[13.2vw]"
+      >
+        {
+          'MAINSTREET'.split('').map((c) => (
+            <span class="overflow-clip">
+              <span class="hero-char inline-block will-change-transform">{c}</span>
+            </span>
+          ))
+        }
+      </h1>
+      <div class="mt-8 flex flex-wrap items-end justify-between gap-6 lg:mt-10">
+        <p class="reveal-mask max-w-[42ch] text-[17px] leading-[1.6] lg:text-[19px]">
+          <span class="reveal-inner block">
+            We design the systems businesses run on — websites, custom software,
+            automation and the digital infrastructure underneath them.
+          </span>
+        </p>
+        <p class="micro hidden opacity-60 lg:block" data-fade>Selected projects below — scroll</p>
+      </div>
+    </div>
+
+    <div class="micro flex items-end justify-between opacity-70" data-fade>
+      <ul class="flex gap-5">
+        <li><a class="link-sweep" href="#" rel="me">LinkedIn</a></li>
+        <li><a class="link-sweep" href="#" rel="me">GitHub</a></li>
+        <li><a class="link-sweep" href="#" rel="me">X</a></li>
+      </ul>
+      <span aria-hidden="true">↓</span>
+    </div>
+  </div>
+
+  <!-- Stage 2: pinned full-width lateral slider (desktop, motion-safe) -->
+  <div
+    class="hero-slider relative hidden h-svh overflow-clip lg:motion-safe:block"
+    role="group"
+    aria-roledescription="carousel"
+    aria-label="Selected projects"
+    tabindex="0"
+  >
+    <div class="hero-zoom h-full w-full will-change-transform">
+      <div class="hero-track flex h-full w-max">
+        {
+          projects.map((project, i) => (
+            <article
+              class="hero-slide relative flex h-full w-screen items-center"
+              style={`background:${accentBg[project.accent]}; color:${accentText[project.accent]}`}
+              data-index={i}
+              aria-label={`${project.title} — ${project.category}`}
+            >
+              <div class="grid w-full grid-cols-12 items-center gap-8 px-8">
+                <div class="col-span-4">
+                  <p class="micro mb-3 overflow-clip opacity-80">
+                    <span class="hero-meta-line block">
+                      {project.year} — {project.category}
+                    </span>
+                  </p>
+                  <h2 class="display overflow-clip text-6xl xl:text-7xl">
+                    <span class="hero-meta-line block">
+                      <a
+                        href={`/work/${project.slug}`}
+                        class="hover:underline focus-visible:underline"
+                        tabindex="-1"
+                        data-hero-link
+                      >
+                        {project.title}
+                      </a>
+                    </span>
+                  </h2>
+                  <p class="mt-5 max-w-[38ch] overflow-clip text-[15px] leading-relaxed opacity-90">
+                    <span class="hero-meta-line block">{project.description}</span>
+                  </p>
+                  <p class="micro mt-6 overflow-clip">
+                    <span class="hero-meta-line block">
+                      <a
+                        href={`/work/${project.slug}`}
+                        class="link-sweep"
+                        tabindex="-1"
+                        data-hero-link
+                      >
+                        View project <span aria-hidden="true">↗</span>
+                      </a>
+                    </span>
+                  </p>
+                </div>
+                <div class="col-span-8">
+                  <div class="hero-slide-img aspect-[16/10] w-full overflow-clip will-change-transform">
+                    <img
+                      src={project.image}
+                      alt={project.imageAlt}
+                      class="h-full w-full object-cover"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={i === 0 ? 'high' : 'auto'}
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+              </div>
+              <span class="micro absolute bottom-8 left-8 opacity-70">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+    <p
+      class="hero-progress micro absolute right-8 bottom-8 tabular-nums mix-blend-difference"
+      style="color:#F1EFEB"
+      aria-live="polite"
+      aria-label={`Project 1 of ${projects.length}`}
+    >
+      01 / {total}
+    </p>
+  </div>
+
+  <!-- Mobile & reduced-motion: stacked project cards on near-black -->
+  <div class="bg-foreground text-background px-4 py-14 lg:motion-safe:hidden">
+    <p class="micro mb-8 flex items-center justify-between px-2 opacity-60">
+      <span>Selected projects</span>
+      <span>({projects.length})</span>
+    </p>
+    <ul class="flex flex-col gap-4">
+      {
+        projects.map((project, i) => (
+          <li>
+            <a
+              href={`/work/${project.slug}`}
+              class="text-foreground block rounded-sm p-5 pb-6"
+              style={`background:${accentBg[project.accent]}`}
+            >
+              <div class="micro mb-4 flex justify-between opacity-80">
+                <span>{project.year}</span>
+                <span>{project.category}</span>
+              </div>
+              <div class="aspect-[4/5] overflow-clip">
+                <img
+                  src={project.image}
+                  alt={project.imageAlt}
+                  class="h-full w-full scale-110 object-cover"
+                  data-parallax="14"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </div>
+              <div class="mt-5 flex items-end justify-between gap-4">
+                <h2 class="display text-4xl">{project.title}</h2>
+                <span class="micro opacity-80">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <p class="micro mt-4 inline-flex items-center gap-2 opacity-90">
+                View project <span aria-hidden="true">→</span>
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, component, prefersReducedMotion } from '../lib/motion';
+  import { getLenis } from '../lib/scroll';
+
+  component('[data-hero]', (section) => {
+    const reduced = prefersReducedMotion();
+    const chars = section.querySelectorAll<HTMLElement>('.hero-char');
+
+    // Entrance: wordmark rises after the intro finishes.
+    const playEntrance = () => {
+      if (reduced) return;
+      gsap.fromTo(
+        chars,
+        { yPercent: 115 },
+        { yPercent: 0, duration: 0.95, ease: 'main', stagger: 0.04, delay: 0.05 },
+      );
+    };
+    let entranceListener: (() => void) | null = null;
+    if (reduced || window.__msIntroDone || !document.getElementById('intro')) {
+      playEntrance();
+    } else {
+      // Keep the wordmark hidden while the intro overlay lifts away.
+      gsap.set(chars, { yPercent: 115 });
+      entranceListener = playEntrance;
+      window.addEventListener('ms:intro-done', entranceListener, { once: true });
+    }
+
+    // --- Desktop pinned full-width lateral sequence --------------------
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const slider = section.querySelector<HTMLElement>('.hero-slider');
+      const zoom = section.querySelector<HTMLElement>('.hero-zoom');
+      const track = section.querySelector<HTMLElement>('.hero-track');
+      const slides = Array.from(section.querySelectorAll<HTMLElement>('.hero-slide'));
+      const progressEl = section.querySelector<HTMLElement>('.hero-progress');
+      if (!slider || !zoom || !track || slides.length === 0) return;
+
+      const count = slides.length;
+      const total = String(count).padStart(2, '0');
+      // Fraction of the pinned timeline used for lateral travel;
+      // the remainder is the zoom-out handoff into the projects section.
+      const LATERAL = 0.82;
+      let current = -1;
+
+      // Slides must match the real viewport (100vw includes the scrollbar).
+      const setWidths = () => gsap.set(slides, { width: slider.clientWidth });
+      setWidths();
+      ScrollTrigger.addEventListener('refreshInit', setWidths);
+
+      const setActive = (idx: number) => {
+        if (idx === current) return;
+        current = idx;
+        slides.forEach((slide, i) => {
+          const active = i === idx;
+          gsap.to(slide.querySelectorAll('.hero-meta-line'), {
+            yPercent: active ? 0 : 112,
+            duration: 0.7,
+            ease: 'main',
+            stagger: active ? 0.06 : 0,
+            overwrite: 'auto',
+          });
+
+          slide.querySelectorAll<HTMLElement>('[data-hero-link]').forEach((link) => {
+            link.setAttribute('tabindex', active ? '0' : '-1');
+          });
+          // const img = slide.querySelector<HTMLElement>('.hero-slide-img');
+          // gsap.to(img, { scale: [0.8,1], duration: 0.7, ease: 'main' });
+        });
+        if (progressEl) {
+          progressEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${total}`;
+          progressEl.setAttribute('aria-label', `Project ${idx + 1} of ${count}`);
+        }
+      };
+
+      slides.forEach((slide) => {
+        gsap.set(slide.querySelectorAll('.hero-meta-line'), { yPercent: 112 });
+      });
+
+      const imgWraps = slides.map((s) => s.querySelector<HTMLElement>('.hero-slide-img'));
+
+      // Image scales up to 1 only while its slide is fully in view.
+      const update = (progress: number) => {
+        const lateral = gsap.utils.clamp(0, 1, progress / LATERAL);
+        const pos = lateral * (count - 1);
+        setActive(Math.round(pos));
+        imgWraps.forEach((wrap, i) => {
+          if (!wrap) return;
+          const t = gsap.utils.clamp(0, 1, 1 - Math.abs(pos - i));
+          gsap.set(wrap, { scale: 0.9 + 0.1 * t });
+        });
+      };
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: slider,
+          start: 'top top',
+          end: () => `+=${count * 90}%`,
+          pin: true,
+          scrub: 0.5,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => update(self.progress),
+        },
+      });
+      tl.to(track, { x: () => -(count - 1) * slider.clientWidth, duration: LATERAL })
+        // Zoom-out handoff into the projects section.
+        .to(zoom, { scale: 0.9, duration: 1 - LATERAL });
+
+      update(0);
+
+      const st = tl.scrollTrigger!;
+      const scrollToIndex = (idx: number) => {
+        const clamped = gsap.utils.clamp(0, count - 1, idx);
+        const y =
+          st.start + (clamped / (count - 1)) * LATERAL * (st.end - st.start);
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(y, { duration: 0.9 });
+        else window.scrollTo({ top: y, behavior: 'smooth' });
+      };
+
+      // Keyboard arrows advance the sequence.
+      const onKeydown = (e: KeyboardEvent) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          scrollToIndex(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          scrollToIndex(current - 1);
+        }
+      };
+      slider.addEventListener('keydown', onKeydown);
+
+      // Horizontal drag navigation.
+      let dragStartX: number | null = null;
+      const onPointerDown = (e: PointerEvent) => {
+        dragStartX = e.clientX;
+      };
+      const onPointerUp = (e: PointerEvent) => {
+        if (dragStartX === null) return;
+        const dx = e.clientX - dragStartX;
+        dragStartX = null;
+        if (Math.abs(dx) > 60) scrollToIndex(current + (dx < 0 ? 1 : -1));
+      };
+      track.addEventListener('pointerdown', onPointerDown);
+      track.addEventListener('pointerup', onPointerUp);
+
+      return () => {
+        ScrollTrigger.removeEventListener('refreshInit', setWidths);
+        slider.removeEventListener('keydown', onKeydown);
+        track.removeEventListener('pointerdown', onPointerDown);
+        track.removeEventListener('pointerup', onPointerUp);
+        st.kill();
+        tl.kill();
+      };
+    });
+
+    return () => {
+      if (entranceListener) window.removeEventListener('ms:intro-done', entranceListener);
+      mm.revert();
+    };
+  });
+</script>

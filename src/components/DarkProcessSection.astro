@@ -1,0 +1,174 @@
+---
+const steps = [
+  {
+    index: '01',
+    title: 'Diagnose',
+    copy: 'We map how work actually moves through your business — where it stalls, where it leaks, what it costs. Plain findings, no slideware.',
+  },
+  {
+    index: '02',
+    title: 'Design',
+    copy: 'The system gets designed around the diagnosis: what to build, what to buy, what to delete. You see and approve the plan before code.',
+  },
+  {
+    index: '03',
+    title: 'Build',
+    copy: 'Short cycles, working software from week one. The same senior people who scoped it write it — nothing lost in hand-off.',
+  },
+  {
+    index: '04',
+    title: 'Run',
+    copy: 'Launch is the midpoint. We monitor, maintain and extend the system as the business changes, so it keeps earning its keep.',
+  },
+];
+
+const disciplines = ['Strategy', 'Design', 'Engineering', 'Automation'];
+---
+
+<section
+  id="process"
+  class="dark-section bg-foreground text-background relative z-10"
+  data-dark-section
+>
+  <div class="px-6 pt-20 pb-16 lg:px-8 lg:pt-28 lg:pb-24">
+    <div class="flex items-end justify-between gap-6 pb-14 lg:pb-20">
+      <h2 class="display text-[13vw] lg:text-[7vw]">
+        <span class="reveal-mask block">
+          <span class="reveal-inner block">How we work<span class="text-blue">.</span></span>
+        </span>
+      </h2>
+      <p class="micro pb-2 text-right opacity-50" data-fade>Process<br />4 steps, then ongoing</p>
+    </div>
+
+    <div class="grid gap-14 lg:grid-cols-12 lg:gap-8">
+      <!-- Process steps -->
+      <ol class="border-line-light border-t lg:col-span-6">
+        {
+          steps.map((step) => (
+            <li class="border-line-light grid grid-cols-[3rem_1fr] gap-4 border-b py-7 lg:py-8">
+              <span class="micro pt-1 opacity-50">{step.index}</span>
+              <div>
+                <h3 class="display mb-3 text-3xl lg:text-4xl">{step.title}</h3>
+                <p class="max-w-[46ch] text-[15px] leading-[1.65] opacity-75 lg:text-[16px]">
+                  {step.copy}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <!-- Interactive system object -->
+      <div class="lg:col-span-6">
+        <div class="lg:sticky lg:top-8">
+          <div
+            class="three-mount relative aspect-square w-full overflow-clip"
+            data-three
+            aria-hidden="true"
+          >
+            <!-- Static fallback: isometric wireframe of connected modules -->
+            <svg
+              class="three-fallback absolute inset-0 h-full w-full p-[12%] opacity-70"
+              viewBox="0 0 200 200"
+              fill="none"
+              stroke="#F1EFEB"
+              stroke-width="0.7"
+            >
+              <g opacity="0.9">
+                <path d="M60 60l30-17 30 17-30 17z" />
+                <path d="M60 60v34l30 17 30-17V60" />
+                <path d="M90 77v34" />
+                <path d="M30 110l30-17 30 17-30 17z" opacity="0.7" />
+                <path d="M30 110v30l30 17 30-17v-30" opacity="0.7" />
+                <path d="M60 127v30" opacity="0.7" />
+                <path d="M110 110l30-17 30 17-30 17z" opacity="0.7" />
+                <path d="M110 110v30l30 17 30-17v-30" opacity="0.7" />
+                <path d="M140 127v30" opacity="0.7" />
+                <path d="M90 94l-30 16M120 94l20 16M90 111v16M60 93 90 77M140 110l-20-16" opacity="0.5" />
+              </g>
+            </svg>
+            <canvas class="three-canvas absolute inset-0 h-full w-full opacity-0"></canvas>
+            <p class="micro absolute bottom-4 left-4 opacity-40">
+              Fig. 01 — one system, connected modules
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disciplines -->
+    <ul class="border-line-light mt-20 border-t lg:mt-28">
+      {
+        disciplines.map((d, i) => (
+          <li class="border-line-light flex items-baseline justify-between border-b py-5 lg:py-6">
+            <span class="display text-[9vw] lg:text-[4.5vw]">{d}</span>
+            <span class="micro opacity-40">{String(i + 1).padStart(2, '0')}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="micro mt-10 max-w-[60ch] leading-[1.8] opacity-40">
+      No invented metrics, no borrowed awards — this is a placeholder site. What you see
+      is how we think and what we make.
+    </p>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, component, prefersReducedMotion, isDesktop } from '../lib/motion';
+
+  // Cinematic rise: the dark panel starts lower with a rounded crown and
+  // settles flush as it enters the viewport.
+  component('[data-dark-section]', (section) => {
+    if (prefersReducedMotion()) return;
+    const tween = gsap.fromTo(
+      section,
+      { y: 90, borderTopLeftRadius: 56, borderTopRightRadius: 56 },
+      {
+        y: 0,
+        borderTopLeftRadius: 0,
+        borderTopRightRadius: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 95%',
+          end: 'top 35%',
+          scrub: 0.4,
+        },
+      },
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  });
+
+  // Lazy-mount the Three.js scene when the section approaches the viewport.
+  component('[data-three]', (mount) => {
+    if (prefersReducedMotion() || !isDesktop()) return; // static fallback stays
+
+    let dispose: (() => void) | null = null;
+    let cancelled = false;
+
+    const io = new IntersectionObserver(
+      async (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        const { mountSystemObject } = await import('../scripts/system-object');
+        if (cancelled) return;
+        dispose = mountSystemObject(mount);
+      },
+      { rootMargin: '60% 0px' },
+    );
+    io.observe(mount);
+
+    return () => {
+      cancelled = true;
+      io.disconnect();
+      dispose?.();
+    };
+  });
+
+  void ScrollTrigger; // keep tree-shaking from dropping the plugin registration
+</script>

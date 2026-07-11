@@ -1,0 +1,180 @@
+---
+import { projects } from '../data/projects';
+---
+
+<section id="work" class="border-line border-t" data-selected-work>
+  <div class="px-6 pt-16 pb-6 lg:px-8 lg:pt-24 lg:pb-10">
+    <div class="flex items-end justify-between gap-6">
+      <h2 class="display text-[16vw] lg:text-[9vw]">
+        <span class="reveal-mask block"><span class="reveal-inner block">Selected</span></span>
+        <span class="reveal-mask block"
+          ><span class="reveal-inner block">Work<span class="text-coral">.</span></span></span
+        >
+      </h2>
+      <p class="micro pb-3 text-right opacity-60" data-fade>
+        ({projects.length}) Projects<br />2024 — 2026
+      </p>
+    </div>
+  </div>
+
+  <div class="grid gap-10 px-6 pb-20 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-28">
+    <!-- Sticky image stack, left — swaps as each project scrolls past -->
+    <div class="hidden lg:col-span-6 lg:block">
+      <div class="lg:sticky lg:top-0 lg:flex lg:h-svh lg:items-center">
+        <div class="work-images relative h-[78vh] w-full overflow-clip">
+          {
+            projects.map((project, i) => (
+              <figure
+                class="work-image absolute inset-0"
+                data-slug={project.slug}
+                style={`z-index:${i === 0 ? 2 : 1}; clip-path: inset(${i === 0 ? '0% 0 0 0' : '100% 0 0 0'})`}
+              >
+                <img
+                  src={project.image}
+                  alt={project.imageAlt}
+                  class="h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption class="micro text-background absolute bottom-4 left-4 mix-blend-difference">
+                  {project.title} — {project.category}
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Project reveals, right — one per viewport of scroll -->
+    <div class="lg:col-span-5 lg:col-start-8">
+      {
+        projects.map((project, i) => (
+          <div
+            class="work-item border-line flex min-h-[70vh] flex-col justify-center border-t py-10 first:border-t-0 lg:min-h-svh lg:py-0"
+            data-slug={project.slug}
+          >
+            <p class="micro mb-6 flex items-center justify-between opacity-60">
+              <span>{String(i + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+              <span>{project.year}</span>
+            </p>
+
+            <div class="mb-6 aspect-[4/3] overflow-clip lg:hidden">
+              <img
+                src={project.image}
+                alt={project.imageAlt}
+                class="h-full w-full scale-110 object-cover"
+                data-parallax="12"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <h3 class="display flex items-baseline gap-4 text-5xl xl:text-6xl">
+              <span
+                aria-hidden="true"
+                class="size-[9px] shrink-0 self-center rounded-full"
+                style={`background:${project.accentHex}`}
+              ></span>
+              <a href={`/work/${project.slug}`} class="hover:underline focus-visible:underline">
+                {project.title}
+              </a>
+            </h3>
+            <p class="micro mt-3 opacity-60">{project.category}</p>
+            <p class="mt-6 max-w-[44ch] text-[16px] leading-[1.65] opacity-90 lg:text-[17px]">
+              {project.description}
+            </p>
+            <p class="micro mt-8">
+              <a href={`/work/${project.slug}`} class="link-sweep">
+                View project <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+          </div>
+        ))
+      }
+
+      <p
+        class="border-line mt-4 max-w-[38ch] border-t pt-8 text-[17px] leading-[1.65] opacity-90"
+        data-fade
+      >
+        Four placeholder projects, one habit: we start with how the work actually flows
+        through a business, then build the smallest system that carries it. Real case
+        studies will replace these as they ship.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, component, prefersReducedMotion } from '../lib/motion';
+
+  component('[data-selected-work]', (section) => {
+    const items = Array.from(section.querySelectorAll<HTMLElement>('.work-item'));
+    const images = Array.from(section.querySelectorAll<HTMLElement>('.work-image'));
+    if (!items.length || !images.length) return;
+
+    let activeSlug = images[0]?.dataset.slug ?? '';
+    let z = 2;
+
+    const activate = (slug: string) => {
+      if (slug === activeSlug) return;
+      activeSlug = slug;
+      const target = images.find((img) => img.dataset.slug === slug);
+      if (!target) return;
+      z += 1;
+      target.style.zIndex = String(z);
+      gsap.fromTo(
+        target,
+        { clipPath: 'inset(100% 0 0 0)' },
+        { clipPath: 'inset(0% 0 0 0)', duration: 0.85, ease: 'main', overwrite: 'auto' },
+      );
+      const img = target.querySelector('img');
+      if (img) {
+        gsap.fromTo(
+          img,
+          { scale: 1.08 },
+          { scale: 1, duration: 1.1, ease: 'main', overwrite: 'auto' },
+        );
+      }
+    };
+
+    const mm = gsap.matchMedia();
+
+    // Scroll-driven reveals: each project activates as it crosses the viewport middle.
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.set(items, { opacity: 0.35 });
+      gsap.set(items[0], { opacity: 1 });
+
+      const triggers = items.map((item) =>
+        ScrollTrigger.create({
+          trigger: item,
+          start: 'top 60%',
+          end: 'bottom 40%',
+          onToggle: (self) => {
+            if (!self.isActive) return;
+            activate(item.dataset.slug ?? '');
+            items.forEach((other) => {
+              gsap.to(other, {
+                opacity: other === item ? 1 : 0.35,
+                duration: 0.5,
+                ease: 'main',
+                overwrite: 'auto',
+              });
+            });
+          },
+        }),
+      );
+
+      return () => triggers.forEach((t) => t.kill());
+    });
+
+    // Reduced motion on desktop: everything readable, first image shown.
+    if (prefersReducedMotion()) {
+      items.forEach((item) => {
+        item.style.opacity = '1';
+      });
+    }
+
+    return () => mm.revert();
+  });
+</script>

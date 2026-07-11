@@ -1,0 +1,86 @@
+---
+const navItems = [
+  { label: 'Work', href: '/#work', dot: '#F8956A' },
+  { label: 'Capabilities', href: '/#capabilities', dot: '#75877A' },
+  { label: 'Studio', href: '/#studio', dot: '#BDCDDA' },
+  { label: 'Process', href: '/#process', dot: '#D4ACB7' },
+];
+---
+
+<header class="absolute inset-x-0 top-0 z-40">
+  <div class="flex h-16 items-center px-6 lg:h-20 lg:px-8">
+    <a
+      href="/"
+      class="micro font-semibold tracking-[0.18em]"
+      aria-label="MAINSTREET — home"
+    >
+      Mainstreet<span aria-hidden="true" class="align-super text-[8px]">&reg;</span>
+    </a>
+
+    <!-- Kept inside the light hero zone so links never sit on imagery. -->
+    <nav aria-label="Primary" class="ml-[9vw] hidden lg:block">
+      <ul class="flex items-center gap-9">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="micro group inline-flex items-center gap-2 opacity-80 transition-opacity duration-300 hover:opacity-100"
+              >
+                <span
+                  aria-hidden="true"
+                  class="size-[5px] rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  style={`background:${item.dot}`}
+                >
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <!-- Right margin clears the fixed circular menu button. -->
+    <div class="ml-auto flex items-center pr-16">
+      <a href="/#contact" class="pill hidden lg:inline-flex" data-magnetic>
+        Start a project
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Menu button lives outside the header so it stays fixed above the overlay. -->
+<button
+  id="menu-toggle"
+  type="button"
+  class="border-background/40 bg-foreground text-background fixed top-3 right-6 z-[60] flex size-11 items-center justify-center rounded-full border lg:top-4 lg:right-8"
+  aria-expanded="false"
+  aria-controls="fs-menu"
+  aria-label="Open menu"
+  data-magnetic
+>
+  <span class="menu-icon relative block h-2.5 w-4" aria-hidden="true">
+    <span
+      class="menu-line bg-background absolute top-0 left-0 block h-px w-full transition-transform duration-300"
+    ></span>
+    <span
+      class="menu-line bg-background absolute bottom-0 left-0 block h-px w-full transition-transform duration-300"
+    ></span>
+  </span>
+</button>
+
+<style>
+  #menu-toggle[aria-expanded='true'] .menu-line:first-child {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+  #menu-toggle[aria-expanded='true'] .menu-line:last-child {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+</style>
+<script>
+  const $ = (str: string): HTMLElement | null => document.querySelector(str);
+  function setCursorSizing(text: string) {
+    $("#ms-cursor")?.style.setProperty("content", text);
+  }
+</script>

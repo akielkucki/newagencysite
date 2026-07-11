@@ -1,0 +1,213 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/anton-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-var-latin.woff2') format('woff2');
+}
+
+@theme {
+  --color-background: #f1efeb;
+  --color-foreground: #0e0e0e;
+  --color-pink: #d4acb7;
+  --color-coral: #f8956a;
+  --color-sage: #75877a;
+  --color-blue: #bdcdda;
+  --color-line: rgb(14 14 14 / 0.22);
+  --color-line-light: rgb(241 239 235 / 0.24);
+
+  --font-display: 'Anton', 'Arial Narrow', 'Impact', sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-main: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+@media (min-width: 1280px) {
+  body {
+    font-size: 17px;
+  }
+}
+
+::selection {
+  background: var(--color-coral);
+  color: var(--color-foreground);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Editorial primitives                                                */
+/* ------------------------------------------------------------------ */
+
+/* Layered so Tailwind utilities (e.g. `hidden`) can still override them. */
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.85;
+    letter-spacing: 0.005em;
+  }
+
+  .micro {
+    font-size: 11px;
+    font-weight: 550;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .pill {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-foreground text-background;
+    font-size: 12px;
+    font-weight: 550;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.72rem 1.35rem;
+    transition:
+      transform 0.35s var(--ease-main),
+      opacity 0.3s var(--ease-main);
+  }
+  .pill:hover {
+    opacity: 0.86;
+  }
+
+  /* Sweep underline for large inline links */
+  .link-sweep {
+    position: relative;
+    display: inline-block;
+  }
+  .link-sweep::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.02em;
+    height: 0.045em;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.5s var(--ease-main);
+  }
+  .link-sweep:hover::after,
+  .link-sweep:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  /* Hairline editorial form fields */
+  .field-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 11px;
+    font-weight: 550;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+  .field-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.65rem 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: inherit;
+    transition: border-color 0.3s var(--ease-main);
+  }
+  .field-input::placeholder {
+    color: currentColor;
+    opacity: 0.35;
+  }
+  .field-input:focus {
+    outline: none;
+    border-bottom-color: var(--color-foreground);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* JS-gated animation initial states (no-JS users see everything)      */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal-mask {
+    overflow: clip;
+  }
+  html.js .reveal-mask > .reveal-inner {
+    transform: translateY(112%);
+  }
+  html.js [data-fade] {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: everything visible, transitions collapse to fades */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom cursor is injected only on fine pointers; keep native cursor. */
+#ms-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 9999px;
+  background: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+}

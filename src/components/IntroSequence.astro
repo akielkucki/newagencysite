@@ -1,0 +1,110 @@
+---
+const chars = 'MAINSTREET'.split('');
+const panels = ['#D4ACB7', '#F8956A', '#75877A', '#BDCDDA'];
+---
+
+<div
+  id="intro"
+  class="bg-background fixed inset-0 z-[70] hidden lg:px-8"
+  aria-hidden="true"
+>
+  <div class="flex h-full flex-col justify-between px-6 pt-16 pb-8 lg:px-0 lg:pt-20">
+    <div></div>
+    <p class="intro-word display flex text-[13.2vw] whitespace-nowrap lg:text-[11vw]">
+      {
+        chars.map((c) => (
+          <span class="overflow-clip">
+            <span class="intro-char inline-block will-change-transform">{c}</span>
+          </span>
+        ))
+      }
+    </p>
+    <p class="intro-meta micro opacity-60">
+      Systems, software &amp; websites — placeholder studio
+    </p>
+  </div>
+  <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[45%] lg:flex">
+    {
+      panels.map((hex) => (
+        <div
+          class="intro-panel h-full flex-1 will-change-transform"
+          style={`background:${hex}; transform: translateX(110%)`}
+        />
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { gsap, component, prefersReducedMotion } from '../lib/motion';
+
+  declare global {
+    interface Window {
+      __msIntroDone?: boolean;
+    }
+  }
+
+  const announce = () => {
+    window.__msIntroDone = true;
+    window.dispatchEvent(new CustomEvent('ms:intro-done'));
+  };
+
+  const finish = (intro: HTMLElement) => {
+    intro.style.display = 'none';
+    if (!window.__msIntroDone) announce();
+  };
+
+  component('#intro', (intro) => {
+    // Only the homepage renders #intro; play the full sequence once per session.
+    const seen = sessionStorage.getItem('ms-intro-seen') === '1';
+    window.__msIntroDone = false;
+
+    if (prefersReducedMotion()) {
+      finish(intro);
+      return;
+    }
+
+    intro.style.display = 'block';
+    sessionStorage.setItem('ms-intro-seen', '1');
+    document.body.style.overflow = 'hidden';
+    const release = () => {
+      document.body.style.overflow = '';
+    };
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        release();
+        finish(intro);
+      },
+    });
+
+    if (seen) {
+      // Short reveal on repeat visits.
+      tl.call(announce).to(intro, { yPercent: -100, duration: 0.7, ease: 'main', delay: 0.15 });
+    } else {
+      tl.fromTo(
+        intro.querySelectorAll('.intro-char'),
+        { yPercent: 115 },
+        { yPercent: 0, duration: 0.95, ease: 'main', stagger: 0.045, delay: 0.2 },
+      )
+        .to(
+          intro.querySelectorAll('.intro-panel'),
+          { x: 0, duration: 0.9, ease: 'main', stagger: 0.07 },
+          '-=0.55',
+        )
+        .fromTo(
+          intro.querySelector('.intro-meta'),
+          { opacity: 0, y: 12 },
+          { opacity: 0.6, y: 0, duration: 0.5 },
+          '-=0.4',
+        )
+        .call(announce, [], '+=0.35')
+        .to(intro, { yPercent: -100, duration: 0.85, ease: 'power4.inOut' });
+    }
+
+    return () => {
+      release();
+      tl.kill();
+    };
+  });
+</script>
